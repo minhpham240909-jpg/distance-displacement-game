@@ -1,0 +1,1224 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Distance vs Displacement - Interactive Learning</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+        
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            box-shadow: 0 25px 50px rgba(0,0,0,0.2);
+            overflow: hidden;
+        }
+        
+        .header {
+            background: linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+        
+        h1 {
+            font-size: 2.8em;
+            margin-bottom: 10px;
+            text-shadow: 2px 2px 4px rgba(0,0,0,0.2);
+        }
+        
+        .subtitle {
+            font-size: 1.2em;
+            opacity: 0.95;
+        }
+        
+        .main-content {
+            display: grid;
+            grid-template-columns: 1fr 500px;
+            gap: 30px;
+            padding: 30px;
+        }
+        
+        .simulation-area {
+            background: #f8f9fa;
+            border-radius: 15px;
+            padding: 20px;
+            border: 3px solid #36d1dc;
+        }
+        
+        .canvas-container {
+            position: relative;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            margin-bottom: 20px;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+        
+        #gameCanvas {
+            display: block;
+            cursor: crosshair;
+            background: url('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="20" height="20"><rect width="20" height="20" fill="white"/><rect x="0" y="0" width="1" height="20" fill="%23e5e7eb"/><rect x="0" y="0" width="20" height="1" fill="%23e5e7eb"/></svg>');
+        }
+        
+        .controls-panel {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.1);
+        }
+        
+        .mode-buttons {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 10px;
+            margin-bottom: 15px;
+        }
+        
+        .mode-btn {
+            padding: 12px;
+            border: 2px solid #36d1dc;
+            background: white;
+            color: #36d1dc;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .mode-btn:hover {
+            background: #36d1dc;
+            color: white;
+            transform: translateY(-2px);
+        }
+        
+        .mode-btn.active {
+            background: linear-gradient(135deg, #36d1dc 0%, #5b86e5 100%);
+            color: white;
+            border-color: #5b86e5;
+        }
+        
+        .action-buttons {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 10px;
+        }
+        
+        .action-btn {
+            padding: 10px;
+            border: none;
+            border-radius: 8px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        
+        .clear-btn {
+            background: #ef4444;
+            color: white;
+        }
+        
+        .clear-btn:hover {
+            background: #dc2626;
+        }
+        
+        .undo-btn {
+            background: #f59e0b;
+            color: white;
+        }
+        
+        .undo-btn:hover {
+            background: #d97706;
+        }
+        
+        .info-panel {
+            background: white;
+            border-radius: 15px;
+            padding: 20px;
+            border: 3px solid #5b86e5;
+        }
+        
+        .stats-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .stat-card {
+            background: linear-gradient(135deg, #f6f8fb 0%, #e9f0ff 100%);
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            border: 2px solid #e5e7eb;
+            position: relative;
+            overflow: hidden;
+        }
+        
+        .stat-card.distance {
+            border-color: #10b981;
+            background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+        }
+        
+        .stat-card.displacement {
+            border-color: #8b5cf6;
+            background: linear-gradient(135deg, #faf5ff 0%, #ede9fe 100%);
+        }
+        
+        .stat-label {
+            font-size: 0.9em;
+            color: #6b7280;
+            margin-bottom: 5px;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 5px;
+        }
+        
+        .stat-value {
+            font-size: 2.5em;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+        
+        .distance .stat-value {
+            color: #10b981;
+        }
+        
+        .displacement .stat-value {
+            color: #8b5cf6;
+        }
+        
+        .stat-unit {
+            font-size: 0.9em;
+            color: #9ca3af;
+        }
+        
+        .stat-direction {
+            font-size: 1.1em;
+            color: #6366f1;
+            margin-top: 5px;
+            font-weight: bold;
+        }
+        
+        .concept-box {
+            background: linear-gradient(135deg, #fef3c7 0%, #fde68a 100%);
+            border: 2px solid #f59e0b;
+            border-radius: 10px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .concept-box h3 {
+            color: #d97706;
+            margin-bottom: 10px;
+            font-size: 1.2em;
+        }
+        
+        .concept-box p {
+            color: #92400e;
+            line-height: 1.6;
+        }
+        
+        .definition-cards {
+            display: grid;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        
+        .definition-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            border-left: 5px solid;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.1);
+        }
+        
+        .definition-card.distance-def {
+            border-color: #10b981;
+        }
+        
+        .definition-card.displacement-def {
+            border-color: #8b5cf6;
+        }
+        
+        .definition-card h4 {
+            margin-bottom: 8px;
+            font-size: 1.1em;
+        }
+        
+        .distance-def h4 {
+            color: #10b981;
+        }
+        
+        .displacement-def h4 {
+            color: #8b5cf6;
+        }
+        
+        .definition-card p {
+            color: #4b5563;
+            line-height: 1.5;
+        }
+        
+        .examples-section {
+            background: linear-gradient(135deg, #e0f2fe 0%, #bae6fd 100%);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            border: 2px solid #0ea5e9;
+        }
+        
+        .examples-section h3 {
+            color: #0369a1;
+            margin-bottom: 10px;
+        }
+        
+        .example-btn {
+            width: 100%;
+            padding: 10px;
+            margin: 5px 0;
+            background: white;
+            border: 2px solid #0ea5e9;
+            color: #0369a1;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: left;
+            font-weight: 600;
+        }
+        
+        .example-btn:hover {
+            background: #0ea5e9;
+            color: white;
+            transform: translateX(5px);
+        }
+        
+        .legend {
+            display: flex;
+            justify-content: center;
+            gap: 30px;
+            margin-top: 15px;
+            padding: 10px;
+            background: #f3f4f6;
+            border-radius: 8px;
+        }
+        
+        .legend-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        
+        .legend-color {
+            width: 30px;
+            height: 4px;
+            border-radius: 2px;
+        }
+        
+        .character {
+            width: 30px;
+            height: 30px;
+            border-radius: 50%;
+            background: radial-gradient(circle, #fbbf24 0%, #f59e0b 100%);
+            border: 3px solid #d97706;
+            position: absolute;
+            transform: translate(-50%, -50%);
+            transition: all 0.3s ease;
+            z-index: 10;
+            box-shadow: 0 3px 10px rgba(0,0,0,0.3);
+        }
+        
+        .character::before {
+            content: '😊';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 18px;
+        }
+        
+        .start-flag {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            transform: translate(-50%, -50%);
+        }
+        
+        .start-flag::before {
+            content: '🏁';
+            font-size: 24px;
+            position: absolute;
+            top: -12px;
+            left: -12px;
+        }
+        
+        .end-marker {
+            position: absolute;
+            width: 30px;
+            height: 30px;
+            transform: translate(-50%, -50%);
+        }
+        
+        .end-marker::before {
+            content: '📍';
+            font-size: 24px;
+            position: absolute;
+            top: -12px;
+            left: -12px;
+        }
+        
+        .quiz-section {
+            background: linear-gradient(135deg, #fce7f3 0%, #fbcfe8 100%);
+            border: 2px solid #ec4899;
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+        }
+        
+        .quiz-section h3 {
+            color: #be185d;
+            margin-bottom: 10px;
+        }
+        
+        .quiz-question {
+            background: white;
+            padding: 10px;
+            border-radius: 8px;
+            margin: 10px 0;
+        }
+        
+        .quiz-question p {
+            color: #4b5563;
+            margin-bottom: 8px;
+            font-weight: 600;
+        }
+        
+        .quiz-answer {
+            color: #059669;
+            font-style: italic;
+            margin-top: 5px;
+            padding-top: 5px;
+            border-top: 1px dashed #d1d5db;
+        }
+        
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+        }
+        
+        .pulse {
+            animation: pulse 1s infinite;
+        }
+        
+        .trail-dot {
+            position: absolute;
+            width: 6px;
+            height: 6px;
+            border-radius: 50%;
+            background: rgba(16, 185, 129, 0.6);
+            pointer-events: none;
+        }
+        
+        .arrow {
+            position: absolute;
+            transform-origin: left center;
+            height: 3px;
+            background: #8b5cf6;
+            pointer-events: none;
+        }
+        
+        .arrow::after {
+            content: '';
+            position: absolute;
+            right: -10px;
+            top: -4px;
+            width: 0;
+            height: 0;
+            border-left: 10px solid #8b5cf6;
+            border-top: 5px solid transparent;
+            border-bottom: 5px solid transparent;
+        }
+        
+        .info-icon {
+            display: inline-block;
+            width: 20px;
+            height: 20px;
+            background: #3b82f6;
+            color: white;
+            border-radius: 50%;
+            text-align: center;
+            line-height: 20px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: help;
+        }
+        
+        .formula-box {
+            background: #eff6ff;
+            border: 2px solid #3b82f6;
+            border-radius: 8px;
+            padding: 12px;
+            margin: 10px 0;
+            text-align: center;
+            font-family: 'Courier New', monospace;
+            font-weight: bold;
+            color: #1e40af;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>📏 Distance vs Displacement 🧭</h1>
+            <div class="subtitle">Understand the Difference Through Interactive Learning!</div>
+        </div>
+        
+        <div class="main-content">
+            <div class="left-section">
+                <div class="simulation-area">
+                    <h3 style="color: #36d1dc; margin-bottom: 15px;">🎮 Interactive Path Simulator</h3>
+                    
+                    <div class="canvas-container">
+                        <canvas id="gameCanvas" width="700" height="500"></canvas>
+                        <div id="character" class="character" style="display: none;"></div>
+                        <div id="startFlag" class="start-flag" style="display: none;"></div>
+                        <div id="endMarker" class="end-marker" style="display: none;"></div>
+                    </div>
+                    
+                    <div class="controls-panel">
+                        <label style="font-weight: bold; color: #4b5563; margin-bottom: 10px; display: block;">Choose Mode:</label>
+                        <div class="mode-buttons">
+                            <button class="mode-btn active" onclick="setMode('draw')">✏️ Draw Path</button>
+                            <button class="mode-btn" onclick="setMode('walk')">🚶 Walk Mode</button>
+                            <button class="mode-btn" onclick="setMode('maze')">🎯 Maze Mode</button>
+                        </div>
+                        
+                        <div class="action-buttons">
+                            <button class="action-btn clear-btn" onclick="clearCanvas()">🗑️ Clear All</button>
+                            <button class="action-btn undo-btn" onclick="undoLast()">↩️ Undo Last</button>
+                        </div>
+                    </div>
+                    
+                    <div class="legend">
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #10b981;"></div>
+                            <span><strong>Distance</strong> (Path Traveled)</span>
+                        </div>
+                        <div class="legend-item">
+                            <div class="legend-color" style="background: #8b5cf6;"></div>
+                            <span><strong>Displacement</strong> (Start to End)</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+            
+            <div class="right-section">
+                <div class="info-panel">
+                    <div class="stats-grid">
+                        <div class="stat-card distance">
+                            <div class="stat-label">
+                                📐 Total Distance
+                                <span class="info-icon" title="The total length of the path traveled">?</span>
+                            </div>
+                            <div class="stat-value" id="distanceValue">0</div>
+                            <div class="stat-unit">pixels</div>
+                        </div>
+                        
+                        <div class="stat-card displacement">
+                            <div class="stat-label">
+                                📍 Displacement
+                                <span class="info-icon" title="Straight-line distance from start to end">?</span>
+                            </div>
+                            <div class="stat-value" id="displacementValue">0</div>
+                            <div class="stat-unit">pixels</div>
+                            <div class="stat-direction" id="directionValue"></div>
+                        </div>
+                    </div>
+                    
+                    <div class="concept-box">
+                        <h3>💡 Key Concept:</h3>
+                        <p id="conceptText">Start drawing or walking to see how distance and displacement differ! Distance is the total path length, while displacement is the straight-line from start to finish.</p>
+                    </div>
+                    
+                    <div class="definition-cards">
+                        <div class="definition-card distance-def">
+                            <h4>📏 Distance</h4>
+                            <p><strong>Scalar quantity</strong> - only has magnitude (size)</p>
+                            <p>• Always positive<br>
+                               • Total path length<br>
+                               • Depends on the route taken<br>
+                               • Can never decrease</p>
+                        </div>
+                        
+                        <div class="definition-card displacement-def">
+                            <h4>🧭 Displacement</h4>
+                            <p><strong>Vector quantity</strong> - has magnitude AND direction</p>
+                            <p>• Can be positive, negative, or zero<br>
+                               • Straight-line from start to end<br>
+                               • Independent of path taken<br>
+                               • Can decrease if you move back</p>
+                        </div>
+                    </div>
+                    
+                    <div class="formula-box">
+                        Displacement ≤ Distance (Always!)
+                    </div>
+                    
+                    <div class="examples-section">
+                        <h3>🌟 Try These Examples:</h3>
+                        <button class="example-btn" onclick="showExample('square')">📦 Walk Around a Square</button>
+                        <button class="example-btn" onclick="showExample('circle')">⭕ Make a Circle</button>
+                        <button class="example-btn" onclick="showExample('zigzag')">⚡ Zigzag Path</button>
+                        <button class="example-btn" onclick="showExample('return')">🔄 There and Back</button>
+                    </div>
+                    
+                    <div class="quiz-section">
+                        <h3>🤔 Think About It:</h3>
+                        <div class="quiz-question">
+                            <p>Q: If you walk around your school track (400m) and return to start, what's your displacement?</p>
+                            <div class="quiz-answer">A: Zero! You ended where you started.</div>
+                        </div>
+                        <div class="quiz-question">
+                            <p>Q: Can displacement ever be greater than distance?</p>
+                            <div class="quiz-answer">A: Never! The shortest path between two points is always a straight line.</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script>
+        const canvas = document.getElementById('gameCanvas');
+        const ctx = canvas.getContext('2d');
+        const character = document.getElementById('character');
+        const startFlag = document.getElementById('startFlag');
+        const endMarker = document.getElementById('endMarker');
+        
+        let mode = 'draw';
+        let isDrawing = false;
+        let paths = [];
+        let currentPath = [];
+        let totalDistance = 0;
+        let startPoint = null;
+        let endPoint = null;
+        let animationFrame = null;
+        let walkPosition = 0;
+        let mazeWalls = [];
+        let keys = {};
+        let characterPos = { x: 50, y: 50 };
+        let characterTrail = [];
+        
+        // Initialize
+        function init() {
+            canvas.addEventListener('mousedown', handleMouseDown);
+            canvas.addEventListener('mousemove', handleMouseMove);
+            canvas.addEventListener('mouseup', handleMouseUp);
+            canvas.addEventListener('touchstart', handleTouchStart);
+            canvas.addEventListener('touchmove', handleTouchMove);
+            canvas.addEventListener('touchend', handleTouchEnd);
+            
+            document.addEventListener('keydown', handleKeyDown);
+            document.addEventListener('keyup', handleKeyUp);
+            
+            clearCanvas();
+        }
+        
+        function setMode(newMode) {
+            mode = newMode;
+            
+            // Update button states
+            document.querySelectorAll('.mode-btn').forEach(btn => {
+                btn.classList.remove('active');
+            });
+            event.target.classList.add('active');
+            
+            // Clear and setup for new mode
+            clearCanvas();
+            
+            if (mode === 'walk') {
+                setupWalkMode();
+            } else if (mode === 'maze') {
+                setupMazeMode();
+            }
+            
+            updateConceptText();
+        }
+        
+        function setupWalkMode() {
+            characterPos = { x: canvas.width / 2, y: canvas.height / 2 };
+            character.style.display = 'block';
+            character.style.left = characterPos.x + 'px';
+            character.style.top = characterPos.y + 'px';
+            startPoint = { x: characterPos.x, y: characterPos.y };
+            startFlag.style.display = 'block';
+            startFlag.style.left = startPoint.x + 'px';
+            startFlag.style.top = startPoint.y + 'px';
+            characterTrail = [{ x: characterPos.x, y: characterPos.y }];
+            animate();
+        }
+        
+        function setupMazeMode() {
+            // Create a simple maze
+            mazeWalls = [];
+            
+            // Outer walls
+            mazeWalls.push({ x: 100, y: 100, width: 500, height: 10 });
+            mazeWalls.push({ x: 100, y: 100, width: 10, height: 300 });
+            mazeWalls.push({ x: 100, y: 390, width: 500, height: 10 });
+            mazeWalls.push({ x: 590, y: 100, width: 10, height: 300 });
+            
+            // Inner walls
+            mazeWalls.push({ x: 200, y: 100, width: 10, height: 200 });
+            mazeWalls.push({ x: 300, y: 200, width: 200, height: 10 });
+            mazeWalls.push({ x: 400, y: 200, width: 10, height: 100 });
+            mazeWalls.push({ x: 300, y: 300, width: 110, height: 10 });
+            
+            characterPos = { x: 150, y: 150 };
+            character.style.display = 'block';
+            character.style.left = characterPos.x + 'px';
+            character.style.top = characterPos.y + 'px';
+            
+            startPoint = { x: characterPos.x, y: characterPos.y };
+            startFlag.style.display = 'block';
+            startFlag.style.left = startPoint.x + 'px';
+            startFlag.style.top = startPoint.y + 'px';
+            
+            // Place end marker
+            endPoint = { x: 550, y: 350 };
+            endMarker.style.display = 'block';
+            endMarker.style.left = endPoint.x + 'px';
+            endMarker.style.top = endPoint.y + 'px';
+            
+            characterTrail = [{ x: characterPos.x, y: characterPos.y }];
+            animate();
+        }
+        
+        function handleMouseDown(e) {
+            if (mode !== 'draw') return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            isDrawing = true;
+            currentPath = [{ x, y }];
+            
+            if (!startPoint) {
+                startPoint = { x, y };
+                startFlag.style.display = 'block';
+                startFlag.style.left = x + 'px';
+                startFlag.style.top = y + 'px';
+            }
+        }
+        
+        function handleMouseMove(e) {
+            if (!isDrawing || mode !== 'draw') return;
+            
+            const rect = canvas.getBoundingClientRect();
+            const x = e.clientX - rect.left;
+            const y = e.clientY - rect.top;
+            
+            currentPath.push({ x, y });
+            redraw();
+        }
+        
+        function handleMouseUp(e) {
+            if (!isDrawing || mode !== 'draw') return;
+            
+            isDrawing = false;
+            
+            if (currentPath.length > 1) {
+                paths.push([...currentPath]);
+                endPoint = currentPath[currentPath.length - 1];
+                endMarker.style.display = 'block';
+                endMarker.style.left = endPoint.x + 'px';
+                endMarker.style.top = endPoint.y + 'px';
+            }
+            
+            updateStats();
+        }
+        
+        // Touch events for mobile
+        function handleTouchStart(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousedown', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+        
+        function handleTouchMove(e) {
+            e.preventDefault();
+            const touch = e.touches[0];
+            const mouseEvent = new MouseEvent('mousemove', {
+                clientX: touch.clientX,
+                clientY: touch.clientY
+            });
+            canvas.dispatchEvent(mouseEvent);
+        }
+        
+        function handleTouchEnd(e) {
+            e.preventDefault();
+            const mouseEvent = new MouseEvent('mouseup', {});
+            canvas.dispatchEvent(mouseEvent);
+        }
+        
+        // Keyboard controls for walk/maze mode
+        function handleKeyDown(e) {
+            keys[e.key] = true;
+        }
+        
+        function handleKeyUp(e) {
+            keys[e.key] = false;
+        }
+        
+        function animate() {
+            if (mode === 'walk' || mode === 'maze') {
+                updateCharacterPosition();
+                redraw();
+                animationFrame = requestAnimationFrame(animate);
+            }
+        }
+        
+        function updateCharacterPosition() {
+            const speed = 3;
+            let newX = characterPos.x;
+            let newY = characterPos.y;
+            
+            if (keys['ArrowUp'] || keys['w'] || keys['W']) newY -= speed;
+            if (keys['ArrowDown'] || keys['s'] || keys['S']) newY += speed;
+            if (keys['ArrowLeft'] || keys['a'] || keys['A']) newX -= speed;
+            if (keys['ArrowRight'] || keys['d'] || keys['D']) newX += speed;
+            
+            // Check boundaries
+            newX = Math.max(15, Math.min(canvas.width - 15, newX));
+            newY = Math.max(15, Math.min(canvas.height - 15, newY));
+            
+            // Check maze walls if in maze mode
+            if (mode === 'maze') {
+                let canMove = true;
+                for (let wall of mazeWalls) {
+                    if (newX > wall.x - 15 && newX < wall.x + wall.width + 15 &&
+                        newY > wall.y - 15 && newY < wall.y + wall.height + 15) {
+                        canMove = false;
+                        break;
+                    }
+                }
+                if (!canMove) return;
+            }
+            
+            // Update position if moved
+            if (newX !== characterPos.x || newY !== characterPos.y) {
+                characterPos.x = newX;
+                characterPos.y = newY;
+                character.style.left = characterPos.x + 'px';
+                character.style.top = characterPos.y + 'px';
+                
+                // Add to trail
+                const lastPoint = characterTrail[characterTrail.length - 1];
+                const dist = Math.sqrt(Math.pow(newX - lastPoint.x, 2) + Math.pow(newY - lastPoint.y, 2));
+                
+                if (dist > 5) {  // Only add point if moved enough
+                    characterTrail.push({ x: newX, y: newY });
+                    endPoint = { x: newX, y: newY };
+                    
+                    if (mode === 'walk') {
+                        endMarker.style.display = 'block';
+                        endMarker.style.left = endPoint.x + 'px';
+                        endMarker.style.top = endPoint.y + 'px';
+                    }
+                    
+                    updateStats();
+                }
+                
+                // Check if reached goal in maze mode
+                if (mode === 'maze' && endPoint) {
+                    const distToGoal = Math.sqrt(Math.pow(newX - endPoint.x, 2) + Math.pow(newY - endPoint.y, 2));
+                    if (distToGoal < 30) {
+                        celebrate();
+                    }
+                }
+            }
+        }
+        
+        function redraw() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            
+            // Draw maze walls if in maze mode
+            if (mode === 'maze') {
+                ctx.fillStyle = '#374151';
+                mazeWalls.forEach(wall => {
+                    ctx.fillRect(wall.x, wall.y, wall.width, wall.height);
+                });
+            }
+            
+            // Draw all completed paths
+            ctx.strokeStyle = '#10b981';
+            ctx.lineWidth = 3;
+            ctx.lineCap = 'round';
+            ctx.lineJoin = 'round';
+            
+            paths.forEach(path => {
+                drawPath(path);
+            });
+            
+            // Draw current path being drawn
+            if (currentPath.length > 0) {
+                drawPath(currentPath);
+            }
+            
+            // Draw character trail in walk/maze mode
+            if ((mode === 'walk' || mode === 'maze') && characterTrail.length > 0) {
+                ctx.strokeStyle = '#10b981';
+                ctx.lineWidth = 3;
+                drawPath(characterTrail);
+            }
+            
+            // Draw displacement arrow
+            if (startPoint && endPoint) {
+                drawDisplacementArrow();
+            }
+        }
+        
+        function drawPath(path) {
+            if (path.length < 2) return;
+            
+            ctx.beginPath();
+            ctx.moveTo(path[0].x, path[0].y);
+            
+            for (let i = 1; i < path.length; i++) {
+                ctx.lineTo(path[i].x, path[i].y);
+            }
+            
+            ctx.stroke();
+            
+            // Draw dots along path
+            ctx.fillStyle = 'rgba(16, 185, 129, 0.5)';
+            for (let i = 0; i < path.length; i += 10) {
+                ctx.beginPath();
+                ctx.arc(path[i].x, path[i].y, 3, 0, Math.PI * 2);
+                ctx.fill();
+            }
+        }
+        
+        function drawDisplacementArrow() {
+            const dx = endPoint.x - startPoint.x;
+            const dy = endPoint.y - startPoint.y;
+            const angle = Math.atan2(dy, dx);
+            const length = Math.sqrt(dx * dx + dy * dy);
+            
+            if (length < 5) return;
+            
+            ctx.save();
+            ctx.strokeStyle = '#8b5cf6';
+            ctx.fillStyle = '#8b5cf6';
+            ctx.lineWidth = 4;
+            ctx.setLineDash([10, 5]);
+            
+            // Draw line
+            ctx.beginPath();
+            ctx.moveTo(startPoint.x, startPoint.y);
+            ctx.lineTo(endPoint.x, endPoint.y);
+            ctx.stroke();
+            
+            // Draw arrowhead
+            ctx.setLineDash([]);
+            ctx.translate(endPoint.x, endPoint.y);
+            ctx.rotate(angle);
+            
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(-15, -7);
+            ctx.lineTo(-15, 7);
+            ctx.closePath();
+            ctx.fill();
+            
+            ctx.restore();
+        }
+        
+        function calculateDistance() {
+            let distance = 0;
+            
+            // Calculate distance for drawn paths
+            paths.forEach(path => {
+                for (let i = 1; i < path.length; i++) {
+                    const dx = path[i].x - path[i-1].x;
+                    const dy = path[i].y - path[i-1].y;
+                    distance += Math.sqrt(dx * dx + dy * dy);
+                }
+            });
+            
+            // Add current path distance
+            if (currentPath.length > 1) {
+                for (let i = 1; i < currentPath.length; i++) {
+                    const dx = currentPath[i].x - currentPath[i-1].x;
+                    const dy = currentPath[i].y - currentPath[i-1].y;
+                    distance += Math.sqrt(dx * dx + dy * dy);
+                }
+            }
+            
+            // Calculate distance for character trail in walk/maze mode
+            if ((mode === 'walk' || mode === 'maze') && characterTrail.length > 1) {
+                distance = 0;
+                for (let i = 1; i < characterTrail.length; i++) {
+                    const dx = characterTrail[i].x - characterTrail[i-1].x;
+                    const dy = characterTrail[i].y - characterTrail[i-1].y;
+                    distance += Math.sqrt(dx * dx + dy * dy);
+                }
+            }
+            
+            return distance;
+        }
+        
+        function calculateDisplacement() {
+            if (!startPoint || !endPoint) return { magnitude: 0, direction: '' };
+            
+            const dx = endPoint.x - startPoint.x;
+            const dy = endPoint.y - startPoint.y;
+            const magnitude = Math.sqrt(dx * dx + dy * dy);
+            
+            // Calculate direction
+            let direction = '';
+            const angle = Math.atan2(-dy, dx) * 180 / Math.PI;  // Negative dy for screen coordinates
+            
+            if (magnitude > 5) {
+                if (angle >= -22.5 && angle < 22.5) direction = '→ East';
+                else if (angle >= 22.5 && angle < 67.5) direction = '↗ Northeast';
+                else if (angle >= 67.5 && angle < 112.5) direction = '↑ North';
+                else if (angle >= 112.5 && angle < 157.5) direction = '↖ Northwest';
+                else if (angle >= 157.5 || angle < -157.5) direction = '← West';
+                else if (angle >= -157.5 && angle < -112.5) direction = '↙ Southwest';
+                else if (angle >= -112.5 && angle < -67.5) direction = '↓ South';
+                else if (angle >= -67.5 && angle < -22.5) direction = '↘ Southeast';
+            }
+            
+            return { magnitude, direction };
+        }
+        
+        function updateStats() {
+            const distance = calculateDistance();
+            const displacement = calculateDisplacement();
+            
+            document.getElementById('distanceValue').textContent = Math.round(distance);
+            document.getElementById('displacementValue').textContent = Math.round(displacement.magnitude);
+            document.getElementById('directionValue').textContent = displacement.direction;
+            
+            // Update concept text based on values
+            if (distance > 0 && displacement.magnitude > 0) {
+                const ratio = displacement.magnitude / distance;
+                if (ratio < 0.1) {
+                    updateConceptText("Wow! Your displacement is much smaller than distance - you took a very indirect path!");
+                } else if (ratio > 0.9) {
+                    updateConceptText("Nearly straight! Your displacement is almost equal to distance.");
+                } else if (displacement.magnitude === 0) {
+                    updateConceptText("You returned to start! Distance > 0 but displacement = 0!");
+                } else {
+                    updateConceptText(`Distance: ${Math.round(distance)}px, Displacement: ${Math.round(displacement.magnitude)}px. Notice how displacement is always shorter!`);
+                }
+            }
+        }
+        
+        function clearCanvas() {
+            ctx.clearRect(0, 0, canvas.width, canvas.height);
+            paths = [];
+            currentPath = [];
+            characterTrail = [];
+            startPoint = null;
+            endPoint = null;
+            totalDistance = 0;
+            
+            character.style.display = 'none';
+            startFlag.style.display = 'none';
+            endMarker.style.display = 'none';
+            
+            if (animationFrame) {
+                cancelAnimationFrame(animationFrame);
+            }
+            
+            updateStats();
+            updateConceptText();
+        }
+        
+        function undoLast() {
+            if (mode === 'draw' && paths.length > 0) {
+                paths.pop();
+                if (paths.length === 0) {
+                    startPoint = null;
+                    endPoint = null;
+                    startFlag.style.display = 'none';
+                    endMarker.style.display = 'none';
+                } else {
+                    const lastPath = paths[paths.length - 1];
+                    endPoint = lastPath[lastPath.length - 1];
+                    endMarker.style.left = endPoint.x + 'px';
+                    endMarker.style.top = endPoint.y + 'px';
+                }
+                redraw();
+                updateStats();
+            } else if ((mode === 'walk' || mode === 'maze') && characterTrail.length > 10) {
+                characterTrail = characterTrail.slice(0, -10);
+                if (characterTrail.length > 0) {
+                    const lastPoint = characterTrail[characterTrail.length - 1];
+                    characterPos.x = lastPoint.x;
+                    characterPos.y = lastPoint.y;
+                    character.style.left = characterPos.x + 'px';
+                    character.style.top = characterPos.y + 'px';
+                    endPoint = lastPoint;
+                }
+                redraw();
+                updateStats();
+            }
+        }
+        
+        function showExample(type) {
+            clearCanvas();
+            setMode('draw');
+            
+            const centerX = canvas.width / 2;
+            const centerY = canvas.height / 2;
+            
+            switch(type) {
+                case 'square':
+                    // Draw a square path
+                    startPoint = { x: centerX - 100, y: centerY - 100 };
+                    const squarePath = [];
+                    
+                    // Top side
+                    for (let i = 0; i <= 20; i++) {
+                        squarePath.push({ x: centerX - 100 + i * 10, y: centerY - 100 });
+                    }
+                    // Right side
+                    for (let i = 1; i <= 20; i++) {
+                        squarePath.push({ x: centerX + 100, y: centerY - 100 + i * 10 });
+                    }
+                    // Bottom side
+                    for (let i = 1; i <= 20; i++) {
+                        squarePath.push({ x: centerX + 100 - i * 10, y: centerY + 100 });
+                    }
+                    // Left side
+                    for (let i = 1; i <= 20; i++) {
+                        squarePath.push({ x: centerX - 100, y: centerY + 100 - i * 10 });
+                    }
+                    
+                    paths = [squarePath];
+                    endPoint = squarePath[squarePath.length - 1];
+                    updateConceptText("Square path: You traveled 800px but displacement is ~0px!");
+                    break;
+                    
+                case 'circle':
+                    // Draw a circle path
+                    startPoint = { x: centerX + 100, y: centerY };
+                    const circlePath = [];
+                    
+                    for (let angle = 0; angle <= 360; angle += 5) {
+                        const rad = angle * Math.PI / 180;
+                        circlePath.push({
+                            x: centerX + 100 * Math.cos(rad),
+                            y: centerY + 100 * Math.sin(rad)
+                        });
+                    }
+                    
+                    paths = [circlePath];
+                    endPoint = circlePath[circlePath.length - 1];
+                    updateConceptText("Circular path: Large distance, nearly zero displacement!");
+                    break;
+                    
+                case 'zigzag':
+                    // Draw a zigzag path
+                    startPoint = { x: centerX - 150, y: centerY };
+                    const zigzagPath = [];
+                    
+                    for (let i = 0; i <= 6; i++) {
+                        zigzagPath.push({
+                            x: centerX - 150 + i * 50,
+                            y: centerY + (i % 2 === 0 ? -50 : 50)
+                        });
+                    }
+                    
+                    paths = [zigzagPath];
+                    endPoint = zigzagPath[zigzagPath.length - 1];
+                    updateConceptText("Zigzag: Distance is much greater than the straight-line displacement!");
+                    break;
+                    
+                case 'return':
+                    // There and back path
+                    startPoint = { x: centerX - 100, y: centerY };
+                    const returnPath = [];
+                    
+                    // Go right
+                    for (let i = 0; i <= 40; i++) {
+                        returnPath.push({ x: centerX - 100 + i * 5, y: centerY });
+                    }
+                    // Come back
+                    for (let i = 39; i >= 0; i--) {
+                        returnPath.push({ x: centerX - 100 + i * 5, y: centerY + 20 });
+                    }
+                    
+                    paths = [returnPath];
+                    endPoint = returnPath[returnPath.length - 1];
+                    updateConceptText("There and back: Traveled 400px total, but displacement is only 20px!");
+                    break;
+            }
+            
+            startFlag.style.display = 'block';
+            startFlag.style.left = startPoint.x + 'px';
+            startFlag.style.top = startPoint.y + 'px';
+            
+            endMarker.style.display = 'block';
+            endMarker.style.left = endPoint.x + 'px';
+            endMarker.style.top = endPoint.y + 'px';
+            
+            redraw();
+            updateStats();
+        }
+        
+        function updateConceptText(text) {
+            const conceptText = document.getElementById('conceptText');
+            if (text) {
+                conceptText.textContent = text;
+            } else {
+                switch(mode) {
+                    case 'draw':
+                        conceptText.textContent = "Draw any path with your mouse! Watch how distance (green path) and displacement (purple arrow) differ.";
+                        break;
+                    case 'walk':
+                        conceptText.textContent = "Use arrow keys or WASD to walk around! Your path shows distance, the purple arrow shows displacement.";
+                        break;
+                    case 'maze':
+                        conceptText.textContent = "Navigate the maze to reach the red pin! Notice how your winding path (distance) differs from the straight line (displacement).";
+                        break;
+                }
+            }
+        }
+        
+        function celebrate() {
+            const conceptText = document.getElementById('conceptText');
+            conceptText.textContent = "🎉 Maze completed! Look how much longer your path was than the straight-line displacement!";
+            character.classList.add('pulse');
+            setTimeout(() => {
+                character.classList.remove('pulse');
+            }, 2000);
+        }
+        
+        // Initialize the application
+        init();
+    </script>
+</body>
+</html>
